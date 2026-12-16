@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatbot Inteligente UASD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef2f8;color:#243247}
+header{background:#073b78;color:white;text-align:center;padding:25px 12px}
+header h1{margin:0 0 8px}
+main{max-width:950px;margin:25px auto;padding:15px}
+.panel{background:white;padding:22px;border-radius:14px;box-shadow:0 4px 15px #0001}
+h3{color:#073b78}
+#preguntas{display:flex;flex-wrap:wrap;gap:8px}
+#preguntas button{background:#eef5ff;border:1px solid #c5d8ef;color:#073b78;padding:9px 12px;border-radius:20px;cursor:pointer}
+#chat{height:350px;overflow-y:auto;border:1px solid #ddd;padding:12px;border-radius:9px;background:#fafcff}
+.mensaje{padding:12px;margin:9px 0;border-radius:10px;max-width:85%;white-space:pre-wrap;line-height:1.5}
+.usuario{background:#dceaff;margin-left:auto}
+.bot{background:#e6f2e8}
+form{display:flex;gap:10px;margin-top:15px}
+input{flex:1;min-width:0;padding:14px;border:1px solid #aaa;border-radius:8px;font-size:16px}
+form button{background:#073b78;color:white;border:0;padding:13px 22px;border-radius:8px;cursor:pointer}
+.extra{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:12px;gap:10px}
+.extra button,.extra a{border:0;background:none;color:#07509c;cursor:pointer;text-decoration:none}
+footer{text-align:center;padding:20px;color:#667}
+@media(max-width:600px){form{flex-direction:column}form button{width:100%}#chat{height:400px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Chatbot Inteligente UASD</h1>
+<p>Consulta del Estatuto Orgánico de la Universidad Autónoma de Santo Domingo</p>
+</header>
+
+<main>
+<div class="panel">
+<p><strong>Asistente virtual universitario</strong></p>
+<p>Selecciona una pregunta o escribe tu consulta.</p>
+
+<h3>Preguntas sugeridas</h3>
+<div id="preguntas"></div>
+
+<h3>Conversación</h3>
+<div id="chat" aria-live="polite">
+<div class="mensaje bot">¡Bienvenido! Soy el asistente virtual de consulta del Estatuto Orgánico de la UASD. ¿Qué deseas saber?</div>
+</div>
+
+<form id="formulario">
+<input id="entrada" placeholder="Escribe tu pregunta aquí..." required>
+<button type="submit">Enviar</button>
+</form>
+
+<div class="extra">
+<button onclick="limpiar()">Limpiar conversación</button>
+<a href="https://postgrado.uasd.edu.do/wp-content/uploads/2024/06/ESTATUTO-ORGANICO-UASD.pdf" target="_blank" rel="noopener">Abrir Estatuto Orgánico oficial</a>
+</div>
+</div>
+</main>
+
+<footer>
+Proyecto final | Laboratorio de Lenguaje de Programación III<br>
+Universidad Autónoma de Santo Domingo (UASD)
+</footer>
+
+<script>
+const temas=[
+"¿Qué es la UASD?",
+"¿Cuál es la misión de la UASD?",
+"¿Cuáles son los fines de la Universidad?",
+"¿Cuáles son las funciones de la UASD?",
+"¿Qué significa la autonomía universitaria?",
+"¿Cuáles son los principios de la Universidad?",
+"¿Cómo está organizada la UASD?",
+"¿Cuáles son los organismos de gobierno?",
+"¿Qué es el Claustro Mayor?",
+"¿Qué es el Claustro Menor?",
+"¿Qué funciones tiene el Consejo Universitario?",
+"¿Cuáles son las funciones del Rector?",
+"¿Qué funciones tienen los Vicerrectores?",
+"¿Qué es una Facultad?",
+"¿Qué es el Consejo Directivo de Facultad?",
+"¿Cuáles son las funciones del Decano?",
+"¿Qué es una Escuela?",
+"¿Qué funciones tiene el Director de Escuela?",
+"¿Qué son los Recintos Universitarios?",
+"¿Qué son los Centros Universitarios?",
+"¿Quiénes forman parte del personal docente?",
+"¿Cuáles son los derechos del personal docente?",
+"¿Cuáles son los deberes del personal docente?",
+"¿Quiénes son estudiantes de la UASD?",
+"¿Cuáles son los derechos de los estudiantes?",
+"¿Cuáles son los deberes de los estudiantes?",
+"¿Cómo se ejerce la representación estudiantil?",
+"¿Qué establece el Estatuto sobre la investigación?",
+"¿Qué establece sobre los estudios de postgrado?",
+"¿Qué es la extensión universitaria?",
+"¿Qué establece sobre el bienestar universitario?",
+"¿Qué normas disciplinarias contempla?",
+"¿Cómo se administra el patrimonio universitario?",
+"¿Qué responsabilidades tienen las autoridades?",
+"¿Cuál es la importancia del Estatuto Orgánico?"
+];
+
+const respuestas={
+"uasd":"La Universidad Autónoma de Santo Domingo (UASD) es una institución pública de educación superior de la República Dominicana. Para conocer su definición y disposiciones oficiales, consulta el Estatuto Orgánico.",
+"mision":"La misión institucional se relaciona con la educación superior, la formación profesional, la investigación y la extensión. Consulta el Estatuto oficial para verificar su formulación exacta.",
+"fines":"Los fines universitarios deben consultarse en las disposiciones del Estatuto Orgánico, que establece los propósitos y objetivos institucionales.",
+"autonomia":"La autonomía universitaria es la capacidad de la Universidad para gobernarse y organizar sus actividades conforme al marco jurídico que la rige.",
+"investigacion":"La investigación forma parte de las funciones universitarias. Para conocer las disposiciones y responsabilidades específicas, revisa el apartado correspondiente del Estatuto.",
+"postgrado":"El postgrado corresponde a la formación académica posterior al grado. Consulta el Estatuto para identificar las normas institucionales aplicables.",
+"claustro mayor":"El Claustro Mayor es uno de los organismos colegiados de gobierno universitario. Consulta el Estatuto para conocer su composición y atribuciones.",
+"claustro menor":"El Claustro Menor es un organismo universitario contemplado en la estructura de gobierno. Sus funciones deben verificarse en el Estatuto.",
+"rector":"El Rector es una autoridad principal de la Universidad. El Estatuto establece sus atribuciones y responsabilidades.",
+"vicerrector":"Los Vicerrectores son autoridades universitarias que desempeñan funciones de dirección y coordinación conforme al Estatuto.",
+"facultad":"La Facultad es una unidad académica de la Universidad que agrupa áreas del conocimiento y estructuras académicas.",
+"decano":"El Decano dirige la Facultad de acuerdo con las atribuciones establecidas en el Estatuto Orgánico.",
+"escuela":"La Escuela es una unidad académica relacionada con la organización y desarrollo de programas de formación.",
+"estudiantes":"Los estudiantes forman parte de la comunidad universitaria y tienen derechos y deberes establecidos por las normas institucionales.",
+"docente":"El personal docente participa en las actividades de enseñanza, investigación y extensión de la Universidad.",
+"extension":"La extensión universitaria relaciona la Universidad con la sociedad mediante actividades y servicios de carácter académico y social.",
+"bienestar":"El bienestar universitario comprende acciones y servicios dirigidos a apoyar a los integrantes de la comunidad universitaria.",
+"patrimonio":"El patrimonio universitario comprende los bienes y recursos de la institución. Su administración debe realizarse conforme a las normas aplicables.",
+"principios":"Los principios institucionales orientan la organización y las actividades universitarias. Consulta el Estatuto para conocer su formulación oficial."
+};
+
+function normalizar(t){
+return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+
+function responder(p){
+const q=normalizar(p);
+const claves=Object.keys(respuestas).sort((a,b)=>b.length-a.length);
+for(const clave of claves){
+if(q.includes(normalizar(clave)))return respuestas[clave];
+}
+if(q.includes("derecho"))return "Los derechos de los integrantes de la comunidad universitaria están sujetos a las disposiciones del Estatuto Orgánico y las normas institucionales.";
+if(q.includes("deber"))return "Los deberes universitarios deben cumplirse conforme a las normas y disposiciones institucionales establecidas.";
+if(q.includes("funcion"))return "Las funciones de los organismos y autoridades universitarias están definidas en el Estatuto Orgánico. Consulta el documento oficial para identificar las atribuciones específicas.";
+if(q.includes("organizacion")||q.includes("organismo"))return "La organización universitaria comprende organismos de gobierno y unidades académicas y administrativas. Consulta el Estatuto para verificar su estructura.";
+return "No tengo información suficiente para responder con precisión esa pregunta en esta versión de demostración. Consulta el Estatuto Orgánico oficial o reformula tu pregunta.";
+}
+
+function agregar(texto,tipo){
+const div=document.createElement("div");
+div.className="mensaje "+tipo;
+div.textContent=texto;
+document.getElementById("chat").appendChild(div);
+document.getElementById("chat").scrollTop=999999;
+}
+
+document.getElementById("preguntas").innerHTML=temas.map((p,i)=>
+`<button type="button" data-i="${i}">${p}</button>`
+).join("");
+
+document.getElementById("preguntas").addEventListener("click",e=>{
+if(e.target.dataset.i!==undefined){
+document.getElementById("entrada").value=temas[Number(e.target.dataset.i)];
+document.getElementById("formulario").requestSubmit();
+}
+});
+
+document.getElementById("formulario").addEventListener("submit",e=>{
+e.preventDefault();
+const campo=document.getElementById("entrada");
+const p=campo.value.trim();
+if(!p)return;
+agregar(p,"usuario");
+campo.value="";
+setTimeout(()=>agregar(responder(p),"bot"),250);
+});
+
+function limpiar(){
+document.getElementById("chat").innerHTML="";
+agregar("Conversación nueva. ¿Qué deseas consultar sobre la UASD?","bot");
+}
+</script>
+</body>
+</html>
+
+
+
+2. Publicarlo en GitHub
+1. Entra en tu repositorio MIPRIMERCHATBOT.
+2. Abre el archivo index.html.
+3. Pulsa el lápiz para editar.
+4. Selecciona todo el código anterior y reemplázalo.
+5. Pulsa Commit changes.
+6. Espera a que GitHub Pages actualice la página.
+Tu dirección será:
